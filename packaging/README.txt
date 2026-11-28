@@ -34,3 +34,5 @@ A .gv file can be used directly in Quarto:  //| file: diagram.gv  (in a ```{dot}
 
 Uninstall: move "Graphviz Editor Web" from Applications to the Trash.
 
+
+Source code and new versions: https://github.com/radovargic/graphviz-editor-web

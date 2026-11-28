@@ -34,3 +34,5 @@ Súbor .gv sa dá priamo použiť v Quarte:  //| file: diagram.gv  (v bunke ```{
 
 Odinštalovanie: presuň „Graphviz Editor Web“ z Programov do koša.
 
+
+Zdrojový kód a nové verzie: https://github.com/radovargic/graphviz-editor-web
