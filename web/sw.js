@@ -1,5 +1,5 @@
 // Service worker: the editor works offline too (network first, cache as fallback).
-const CACHE = 'graphviz-editor-v1';
+const CACHE = 'graphviz-editor-v2';
 const ASSETS = [
   './', 'index.html', 'style.css', 'i18n.js', 'app.js', 'manifest.webmanifest',
   'vendor/viz-global.js',
@@ -14,7 +14,7 @@ self.addEventListener('install', (ev) => {
 self.addEventListener('activate', (ev) => {
   ev.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('graphviz-editor-') && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
