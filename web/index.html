@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Graphviz Editor</title>
+<meta name="description" content="Visual editor for Graphviz (DOT) diagrams – draw a diagram, copy the code.">
+<meta name="theme-color" content="#0f766e">
+<meta name="apple-mobile-web-app-title" content="Graphviz Editor">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/favicon-64.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+<script src="vendor/viz-global.js"></script>
+<script src="i18n.js"></script>
+</head>
+<body>
+<header>
+  <h1>Graphviz Editor</h1>
+  <div class="group">
+    <button id="btnNew" data-i18n="btn.new" data-i18n-title="btn.new.title">New</button>
+    <button id="btnOpen" data-i18n="btn.open" data-i18n-title="btn.open.title">Open…</button>
+    <button id="btnPaste" data-i18n="btn.paste" data-i18n-title="btn.paste.title">Paste code</button>
+    <input id="saveName" size="16" data-i18n-placeholder="save.name.placeholder" data-i18n-title="save.name.title">
+    <button id="btnSave" data-i18n="btn.save" data-i18n-title="btn.save.title">Save</button>
+    <button id="btnSaveAs" data-i18n="btn.saveAs" data-i18n-title="btn.saveAs.title">Save as…</button>
+    <input id="fileInput" type="file" accept=".gv,.dot,.txt,.md" hidden>
+    <span class="sep"></span>
+    <select id="lang" data-i18n-title="lang.title" aria-label="Language">
+      <option value="en">EN</option>
+      <option value="sk">SK</option>
+    </select>
+  </div>
+</header>
+
+<nav id="tabs">
+  <div id="tabList"></div>
+  <button id="btnNewTab" data-i18n-title="tab.new.title">+</button>
+</nav>
+
+<main>
+  <section id="left">
+    <div class="toolbar">
+      <label><span data-i18n="tb.graph">Graph</span> <select id="graphType"></select></label>
+      <label><span data-i18n="tb.engine">Layout</span> <select id="engine"></select></label>
+      <label><span data-i18n="tb.dir">Direction</span>
+        <select id="dir">
+          <option value="TB">TB ↓</option>
+          <option value="LR">LR →</option>
+          <option value="BT">BT ↑</option>
+          <option value="RL">RL ←</option>
+        </select>
+      </label>
+      <button id="btnAddNode" data-i18n="tb.addNode">+ Node</button>
+      <span class="sep"></span>
+      <label><span data-i18n="tb.text">Text</span> <input id="propText" disabled size="22"></label>
+      <label><span data-i18n="tb.shape">Shape</span> <select id="propShape"></select></label>
+      <label><span data-i18n="tb.color">Color</span> <select id="propColor"></select></label>
+      <label><span data-i18n="tb.edge">Link</span> <select id="propEdge"></select></label>
+      <button id="btnDelete" disabled title="Delete / Backspace" data-i18n="tb.delete">Delete</button>
+      <span class="sep"></span>
+      <button id="btnUndo" data-i18n-title="tb.undo.title">↶</button>
+      <button id="btnRedo" data-i18n-title="tb.redo.title">↷</button>
+    </div>
+    <div id="canvasWrap">
+      <svg id="canvas" width="3000" height="2000" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+            <circle cx="1" cy="1" r="1" fill="#cfd4dc"/>
+          </pattern>
+          <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="#333"/>
+          </marker>
+          <marker id="arrowSel" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="#e8590c"/>
+          </marker>
+        </defs>
+        <rect id="bg" width="100%" height="100%" fill="url(#grid)"/>
+        <g id="layer"></g>
+      </svg>
+    </div>
+    <div class="hint" data-i18n-html="hint"></div>
+  </section>
+
+  <section id="right">
+    <div class="panelHead">
+      <span data-i18n="panel.code">DOT code</span>
+      <div>
+        <button id="btnCopy" class="primary" data-i18n="btn.copy">Copy</button>
+        <button id="btnCopyQuarto" data-i18n="btn.copyQuarto" data-i18n-title="btn.copyQuarto.title">Copy for Quarto</button>
+      </div>
+    </div>
+    <textarea id="code" readonly spellcheck="false" wrap="off"></textarea>
+    <div class="panelHead">
+      <span data-i18n="panel.preview">Preview</span>
+      <div><button id="btnSvg" data-i18n="btn.svg" data-i18n-title="btn.svg.title">Download SVG</button></div>
+    </div>
+    <div id="preview"></div>
+  </section>
+</main>
+
+<dialog id="pasteDialog">
+  <form method="dialog">
+    <h2 data-i18n="paste.heading">Paste DOT code</h2>
+    <p data-i18n-html="paste.text"></p>
+    <textarea id="pasteText" spellcheck="false" wrap="off" data-i18n-placeholder="paste.placeholder"></textarea>
+    <div class="dialogButtons">
+      <button value="cancel" formnovalidate data-i18n="paste.cancel">Cancel</button>
+      <button id="pasteOk" value="ok" class="primary" data-i18n="paste.ok">Load</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="dropHint" data-i18n="drop.hint">Drop a .gv / .dot file to open it</div>
+<div id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>

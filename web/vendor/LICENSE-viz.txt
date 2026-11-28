@@ -1,0 +1,6 @@
+viz-global.js – Viz.js 3.31.0 (https://github.com/mdaines/viz-js)
+Copyright (c) Michael Daines – MIT License
+
+It contains, in compiled (WebAssembly) form:
+- Graphviz 16.1.0 (https://graphviz.org) – Eclipse Public License 1.0
+- Expat (https://libexpat.github.io) – MIT License
